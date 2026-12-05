@@ -1,0 +1,263 @@
+@import '@fontsource-variable/manrope';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-extrabold tracking-tight text-navy;
+  }
+  ::selection {
+    background: #FF8A24;
+    color: #092B55;
+  }
+  :focus-visible {
+    outline: 3px solid #FF8A24;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8 lg:px-10;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-orange-700;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-[2px] w-8 bg-orange;
+  }
+  .eyebrow-light {
+    @apply text-orange;
+  }
+  .section-y {
+    @apply py-20 sm:py-24 lg:py-28;
+  }
+  .h-display {
+    @apply text-[2.6rem] font-extrabold leading-[1.04] tracking-tight sm:text-6xl lg:text-[4.4rem];
+  }
+  .h-section {
+    @apply text-3xl font-extrabold leading-[1.15] sm:text-4xl lg:text-[2.9rem];
+  }
+}
+
+/* Route lines flowing along dashed paths */
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+.route-flow {
+  stroke-dasharray: 6 10;
+  animation: route-flow 4s linear infinite;
+}
+
+/* Pulsing location marker */
+@keyframes ping-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.ping-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping-ring 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-flow,
+  .ping-ring {
+    animation: none;
+  }
+}
+
+/* Honeypot field kept off-screen (not display:none, so naive bots still fill it) */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Signal burst + delivered label (IndiaMap) */
+@keyframes ripple-out {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(4.4);
+    opacity: 0;
+  }
+}
+.ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ripple-out 1.8s ease-out forwards;
+}
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.delivered-pop {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ripple,
+  .delivered-pop {
+    animation: none;
+  }
+}
+
+/* ---------- Fleet scene (CTA background) ---------- */
+.fx-section {
+  --fx-h: clamp(175px, 21vw, 290px);
+}
+.fx-scene {
+  height: var(--fx-h);
+  z-index: 0;
+  /* vehicles dissolve into the navy before they reach the copy above */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
+}
+.fx-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 55% 75% at 82% 62%, rgba(255, 138, 36, 0.24), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 20% 100%, rgba(31, 84, 150, 0.35), transparent 70%);
+}
+.fx-road {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 50%;
+  background: linear-gradient(to top, #030d1b, #07203f 65%, #0b2c55);
+  box-shadow: 0 -1px 28px rgba(255, 138, 36, 0.22);
+  border-top: 1px solid rgba(255, 176, 103, 0.28);
+}
+.fx-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(4, 22, 45, 0.5), transparent 45%);
+}
+
+/* one wide svg per lane; translating by exactly one of its 3 periods = seamless loop */
+.fx-lane {
+  position: absolute;
+  left: 0;
+  height: var(--lane-h);
+  max-width: none;
+  will-change: transform;
+  animation: fx-drive var(--dur) linear infinite;
+}
+.fx-far {
+  --lane-h: calc(var(--fx-h) * 0.22);
+  --dur: 62s;
+  bottom: 47%;
+  opacity: 0.62;
+  filter: brightness(0.8);
+}
+.fx-mid {
+  --lane-h: calc(var(--fx-h) * 0.31);
+  --dur: 38s;
+  bottom: 22%;
+  opacity: 0.85;
+  filter: brightness(0.88);
+}
+.fx-near {
+  --lane-h: calc(var(--fx-h) * 0.41);
+  --dur: 25s;
+  bottom: 1%;
+  filter: brightness(0.92);
+}
+@keyframes fx-drive {
+  from {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* moving lane markings */
+.fx-dash {
+  position: absolute;
+  left: -170px;
+  width: calc(100% + 340px);
+  height: 3px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.32) 0 70px, transparent 70px 170px);
+  will-change: transform;
+  animation: fx-dash 1.6s linear infinite;
+}
+.fx-dash-far {
+  bottom: 38%;
+  opacity: 0.35;
+  height: 2px;
+  animation-duration: 3.2s;
+}
+.fx-dash-near {
+  bottom: 0;
+  height: 4px;
+  opacity: 0.5;
+  animation-duration: 1.1s;
+}
+@keyframes fx-dash {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(170px, 0, 0);
+  }
+}
+
+.fx-paused .fx-lane,
+.fx-paused .fx-dash {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-lane,
+  .fx-dash {
+    animation: none;
+    transform: translate3d(-12%, 0, 0);
+  }
+}
+
+/* Destination arrival glow (van has stopped) */
+@keyframes glow-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes glow-pulse { 0%,100% { opacity: .9; } 50% { opacity: .55; } }
+.arrive-glow { transform-box: fill-box; transform-origin: center; animation: glow-in .7s ease-out both, glow-pulse 1.8s ease-in-out .7s infinite; }
+@media (prefers-reduced-motion: reduce) { .arrive-glow { animation: none; } }
